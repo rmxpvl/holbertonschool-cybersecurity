@@ -12,4 +12,3 @@ $1/*.log {
     create 0640 root $2
 }
 CONFIG
-EOF
