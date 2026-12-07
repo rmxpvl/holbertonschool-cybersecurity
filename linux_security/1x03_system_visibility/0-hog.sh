@@ -1,2 +1,2 @@
 #!/bin/bash
-ps -eo pid,comm,pcpu --sort=-%cpu --no-headers | head -n 1
+ps -eo pid,pcpu,comm --sort=-%cpu --no-headers | head -n 1
