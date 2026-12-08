@@ -1,2 +1,2 @@
 #!/bin/bash
-ss -lntp "sport = :$1" | awk 'NR>1 {print $6}' | cut -d '"' -f 2
+lsof -iTCP:"$1" -sTCP:LISTEN | awk 'NR>1 {print $1}'
