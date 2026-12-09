@@ -1,4 +1,2 @@
 #!/bin/bash
-if [ -f "$1" ]; then
-    grep 'segfault' "$1"
-fi
+[ -f "$1" ] && grep 'segfault' "$1"
