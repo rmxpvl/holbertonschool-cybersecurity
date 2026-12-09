@@ -1,0 +1,2 @@
+#!/bin/bash
+if [ ! -f sentinel.conf ]; then echo "Error: Configuration file not found" >&2; exit 1; fi; if ! source ./sentinel.conf; then echo "Error: Loading failed" >&2; exit 1; fi; if ! declare -p SERVICES FILES_TO_WATCH >/dev/null 2>&1; then echo "Error: Required variables are not defined" >&2; exit 1; fi; exit 0
