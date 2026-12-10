@@ -1,0 +1,12 @@
+[Unit]
+Description=Sentinel Security Agent
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sentinel
+ExecStart=/opt/sentinel/sentinel.sh
+User=root
+
+[Install]
+WantedBy=multi-user.target
+EOF
