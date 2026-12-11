@@ -23,3 +23,11 @@ for module in network ssh identity system; do
         exit 1
     }
 done
+
+run_task() {
+    if ! "$@"; then
+        log "ERROR: $* failed"
+        echo "Error: $* failed" >&2
+        exit 1
+    fi
+}
