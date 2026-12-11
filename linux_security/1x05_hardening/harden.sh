@@ -31,3 +31,25 @@ run_task() {
         exit 1
     fi
 }
+log "Starting system hardening"
+
+# Network hardening
+run_task configure_firewall
+run_task configure_kernel
+
+# System hardening
+run_task update_system
+run_task remove_forbidden_packages
+run_task install_security_packages
+
+# SSH hardening
+run_task configure_ssh
+
+# Identity hardening
+run_task configure_password_policy
+run_task configure_account_lockout
+run_task remove_unauthorized_users
+run_task configure_password_aging
+run_task lock_root_account
+
+log "System hardening completed successfully"
