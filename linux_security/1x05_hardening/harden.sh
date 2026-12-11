@@ -9,29 +9,88 @@ BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 
 source "$BASE_DIR/config/harden.cfg" || exit 1
 
+REPORT_FILE="$PWD/audit_report.txt"
+WARN_COUNT=0
+ERROR_COUNT=0
+
+cat > "$REPORT_FILE" << REPORT
+===============================================
+ HARDENING AUDIT REPORT - $(date '+%Y-%m-%d %H:%M:%S')
+===============================================
+
+REPORT
+
 log() {
+    local level="INFO"
     local timestamp
+
+    case "$1" in
+        INFO|WARN|ERROR)
+            level="$1"
+            shift
+            ;;
+    esac
+
+    if [ "$level" = "WARN" ]; then
+        WARN_COUNT=$((WARN_COUNT + 1))
+    elif [ "$level" = "ERROR" ]; then
+        ERROR_COUNT=$((ERROR_COUNT + 1))
+    fi
+
     timestamp=$(date '+%Y-%m-%d %H:%M:%S')
-    echo "[$timestamp] $*" >> "$LOG_FILE"
+
+    echo "[$timestamp] [$level] $*" >> "$LOG_FILE"
+    echo "[$level] $*" >> "$REPORT_FILE"
 }
 
-log "Hardening framework initialized"
+finalize_report() {
+    local status=$?
+    local compliance
+
+    if [ "$status" -ne 0 ] || [ "$ERROR_COUNT" -gt 0 ]; then
+        compliance="FAIL"
+        log ERROR "Hardening procedure failed."
+    elif [ "$WARN_COUNT" -gt 0 ]; then
+        compliance="PARTIAL"
+        log INFO "Hardening completed with warnings."
+    else
+        compliance="PASS"
+        log INFO "All hardening operations completed successfully."
+    fi
+
+    cat >> "$REPORT_FILE" << REPORT
+
+Warnings: $WARN_COUNT
+Errors: $ERROR_COUNT
+
+===============================================
+ COMPLIANCE STATUS: $compliance
+===============================================
+REPORT
+
+    echo "Audit report generated: $REPORT_FILE"
+}
+
+trap finalize_report EXIT
+
+log INFO "Hardening framework initialized"
 
 for module in network ssh identity system; do
     source "$BASE_DIR/lib/$module.sh" || {
-        log "ERROR: Failed to load $module.sh"
+        log ERROR "Failed to load $module.sh"
         exit 1
     }
 done
 
 run_task() {
     if ! "$@"; then
-        log "ERROR: $* failed"
+        log ERROR "$* failed"
         echo "Error: $* failed" >&2
         exit 1
     fi
 }
-log "Starting system hardening"
+
+log INFO "Starting system hardening"
 
 # Network hardening
 run_task configure_firewall
@@ -52,4 +111,4 @@ run_task remove_unauthorized_users
 run_task configure_password_aging
 run_task lock_root_account
 
-log "System hardening completed successfully"
+log INFO "All hardening tasks completed"

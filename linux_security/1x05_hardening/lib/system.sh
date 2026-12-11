@@ -5,27 +5,63 @@ if [ "$EUID" -ne 0 ]; then
     exit 1
 fi
 
+package_installed() {
+    dpkg-query -W -f='${Status}' "$1" 2>/dev/null |
+        grep -qx "install ok installed"
+}
+
 update_system() {
-    log "Updating system packages"
+    log INFO "Updating system packages"
 
-    apt-get update || return 1
-    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y || return 1
+    if ! apt-get update; then
+        log WARN "Package repository update failed"
+        return 0
+    fi
 
-    log "System packages updated"
+    if ! DEBIAN_FRONTEND=noninteractive apt-get upgrade -y; then
+        log WARN "Package upgrade failed or restricted by environment"
+        return 0
+    fi
+
+    log INFO "System packages updated successfully"
+    return 0
 }
 
 remove_forbidden_packages() {
-    log "Removing forbidden packages"
+    local package
+    local removed=()
 
-    apt-get remove -y telnet ftp netcat-traditional
+    for package in "${FORBIDDEN_PACKAGES[@]}"; do
+        if package_installed "$package"; then
+            apt-get remove -y "$package" || return 1
 
-    log "Forbidden packages removed"
+            if package_installed "$package"; then
+                return 1
+            fi
+
+            removed+=("$package")
+            log INFO "Removed package: $package"
+        fi
+    done
+
+    log INFO "${#removed[@]} forbidden packages removed: ${removed[*]}"
 }
 
 install_security_packages() {
-    log "Installing security packages"
+    local package
+    local installed=()
 
-    DEBIAN_FRONTEND=noninteractive apt-get install -y "${REQUIRED_PACKAGES[@]}" || return 1
+    for package in "${REQUIRED_PACKAGES[@]}"; do
+        if ! package_installed "$package"; then
+            DEBIAN_FRONTEND=noninteractive apt-get install -y "$package" ||
+                return 1
 
-    log "Security packages installed"
+            package_installed "$package" || return 1
+
+            installed+=("$package")
+            log INFO "Installed package: $package"
+        fi
+    done
+
+    log INFO "${#installed[@]} security packages installed: ${installed[*]}"
 }
