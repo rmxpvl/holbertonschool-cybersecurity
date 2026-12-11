@@ -1,0 +1,44 @@
+===============================================
+ HARDENING AUDIT REPORT - 2026-12-11 15:36:31
+===============================================
+
+[INFO] Hardening framework initialized
+[INFO] Starting system hardening
+[INFO] Firewall policy created: ports 22,80,443 ALLOWED.
+[INFO] Firewall policy file: /etc/hardening/firewall.rules
+[INFO] Default incoming policy: deny
+[INFO] Default outgoing policy: allow
+[INFO] Configuring kernel security
+[INFO] IP forwarding disabled in persistent configuration
+[INFO] ICMP echo requests disabled in persistent configuration
+[INFO] Updating system packages
+[WARN] Package upgrade failed or restricted by environment
+[INFO] 0 forbidden packages removed: 
+[INFO] 0 security packages installed: 
+[INFO] Configuring SSH security
+[INFO] SSH configured on port 22.
+[INFO] SSH password authentication disabled in configuration
+[INFO] SSH public key authentication enabled in configuration
+[INFO] SSH root login disabled in configuration
+[INFO] Configuring password policy
+[INFO] Minimum password length: 12
+[INFO] Password maximum age: 90 days
+[INFO] Password complexity configured
+[INFO] Configuring account lockout policy
+[INFO] Account lockout configured after 5 failed attempts
+[INFO] Checking unauthorized users
+[INFO] Removed unauthorized user: guest
+[INFO] Removed unauthorized user: temp
+[INFO] Removed unauthorized user: unknown
+[INFO] 3 unauthorized users removed: guest temp unknown
+[INFO] Password expiration configured for student
+[INFO] Root password locked
+[INFO] All hardening tasks completed
+[INFO] Hardening completed with warnings.
+
+Warnings: 1
+Errors: 0
+
+===============================================
+ COMPLIANCE STATUS: PARTIAL
+===============================================
