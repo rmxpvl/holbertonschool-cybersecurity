@@ -1,2 +1,2 @@
 #!/bin/bash
-network=$1; host=$((32 - network)); binary=""; for ((i=0; i<network; i++)); do binary="${binary}1"; done; for ((i=0; i<host; i++)); do binary="${binary}0"; done; a="${binary:0:8}"; b="${binary:8:8}"; c="${binary:16:8}"; d="${binary:24:8}"; a=$(echo "ibase=2; $a" | bc); b=$(echo "ibase=2; $b" | bc); c=$(echo "ibase=2; $c" | bc); d=$(echo "ibase=2; $d" | bc); echo "$a.$b.$c.$d"
+mask=$(( (0xFFFFFFFF << (32 - $1)) & 0xFFFFFFFF )); echo "$(( (mask >> 24) & 255 )).$(( (mask >> 16) & 255 )).$(( (mask >> 8) & 255 )).$(( mask & 255 ))"
